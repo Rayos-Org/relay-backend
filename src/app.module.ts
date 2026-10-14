@@ -7,6 +7,7 @@ import { RelayModule } from "@modules/relay/relay.module";
 import { SessionsModule } from "@modules/sessions/sessions.module";
 import { IndexerModule } from "@modules/indexer/indexer.module";
 import { RecoveryModule } from "@modules/recovery/recovery.module";
+import { PolicyModule } from "@modules/policy/policy.module";
 import { WellKnownModule } from "@modules/well-known/well-known.module";
 
 @Module({
@@ -19,6 +20,7 @@ import { WellKnownModule } from "@modules/well-known/well-known.module";
     SessionsModule,
     IndexerModule,
     RecoveryModule,
+    PolicyModule,
     WellKnownModule,
   ],
   controllers: [],

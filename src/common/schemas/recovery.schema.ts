@@ -14,6 +14,13 @@ export const ApproveRecoveryDtoSchema = z.object({
 
 export type ApproveRecoveryDto = z.infer<typeof ApproveRecoveryDtoSchema>;
 
+export const ExecuteRecoveryDtoSchema = z.object({
+  walletAddress: z.string().length(56),
+  proposalId: z.string().min(1),
+});
+
+export type ExecuteRecoveryDto = z.infer<typeof ExecuteRecoveryDtoSchema>;
+
 export const RecoveryStatusResponseDtoSchema = z.object({
   proposalId: z.string(),
   status: z.enum(["pending", "approved", "executed", "cancelled", "expired"]),

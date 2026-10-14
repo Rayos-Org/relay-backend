@@ -3,9 +3,10 @@ import {
   Inject,
   BadRequestException,
   ForbiddenException,
+  NotFoundException,
 } from "@nestjs/common";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { Queue } from "bullmq";
 import { InjectQueue } from "@nestjs/bullmq";
 import * as schema from "../../drizzle/schema";
@@ -13,6 +14,7 @@ import { DATABASE_CONNECTION } from "@common/database/database.module";
 import {
   ProposeRecoveryDto,
   ApproveRecoveryDto,
+  ExecuteRecoveryDto,
 } from "@common/schemas/recovery.schema";
 import { WebAuthnService } from "../webauthn/webauthn.service";
 import * as crypto from "crypto";
@@ -144,6 +146,66 @@ export class RecoveryService {
       status: proposal.status,
       timelockExpiresAt: proposal.timelock_expires_at.toISOString(),
       approvals: proposal.approvals,
+    };
+  }
+
+  async getLatestRecoveryStatusForWallet(walletAddress: string) {
+    const [proposal] = await this.db
+      .select()
+      .from(schema.recoveryProposals)
+      .where(eq(schema.recoveryProposals.wallet_address, walletAddress))
+      .orderBy(desc(schema.recoveryProposals.created_at))
+      .limit(1);
+
+    if (!proposal) {
+      throw new NotFoundException("No recovery proposal found for this wallet");
+    }
+
+    return {
+      proposalId: proposal.proposal_id,
+      status: proposal.status,
+      timelockExpiresAt: proposal.timelock_expires_at.toISOString(),
+      approvals: proposal.approvals,
+    };
+  }
+
+  async executeRecovery(dto: ExecuteRecoveryDto) {
+    const [proposal] = await this.db
+      .select()
+      .from(schema.recoveryProposals)
+      .where(eq(schema.recoveryProposals.proposal_id, dto.proposalId))
+      .limit(1);
+
+    if (!proposal) {
+      throw new BadRequestException("Proposal not found");
+    }
+
+    if (proposal.wallet_address !== dto.walletAddress) {
+      throw new BadRequestException("Wallet address does not match proposal");
+    }
+
+    const approvals = (proposal.approvals as any[]) ?? [];
+    if (approvals.length < this.GUARDIAN_THRESHOLD) {
+      throw new BadRequestException("Threshold not met");
+    }
+
+    if (new Date() < proposal.timelock_expires_at) {
+      throw new BadRequestException("Timelock has not expired yet");
+    }
+
+    if (proposal.status === "executed") {
+      throw new BadRequestException("Proposal already executed");
+    }
+
+    await this.db
+      .update(schema.recoveryProposals)
+      .set({ status: "executed", updated_at: new Date() })
+      .where(eq(schema.recoveryProposals.proposal_id, dto.proposalId));
+
+    return {
+      proposalId: proposal.proposal_id,
+      status: "executed",
+      executedAt: new Date().toISOString(),
     };
   }
 }

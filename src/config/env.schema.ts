@@ -27,6 +27,7 @@ export const envSchema = z
       .string()
       .default("Test SDF Network ; September 2015"),
     FACTORY_CONTRACT_ID: z.string().length(56).optional(),
+    POLICY_CONTRACT_ID: z.string().length(56).optional(),
     NATIVE_TOKEN_CONTRACT_ID: z.string().length(56).optional(),
 
     // Relay sponsor account (S...). Pays fees, deploys wallets, testnet faucet.
