@@ -7,6 +7,7 @@ import { RecoveryProcessor } from "./recovery.processor";
 import { ResendNotificationProvider } from "./notifications/resend.notification";
 import { RelayModule } from "../relay/relay.module";
 import { WebAuthnModule } from "../webauthn/webauthn.module";
+import { PolicyModule } from "../policy/policy.module";
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { WebAuthnModule } from "../webauthn/webauthn.module";
     }),
     RelayModule,
     WebAuthnModule,
+    PolicyModule,
   ],
   controllers: [RecoveryController],
   providers: [RecoveryService, RecoveryProcessor, ResendNotificationProvider],

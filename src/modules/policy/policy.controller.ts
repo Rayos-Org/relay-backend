@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  Param,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common";
 import { PolicyService } from "./policy.service";
 import { RateLimit, RateLimitGuard } from "@common/guards/rate-limit.guard";
 

@@ -51,7 +51,7 @@ export class RecoveryController {
   @RateLimit({ windowMs: 10000, maxRequests: 30, keyStrategy: "ip" })
   async getRecoveryStatusByQuery(
     @Query("walletAddress") walletAddress?: string,
-    @Query("proposalId") proposalId?: string
+    @Query("proposalId") proposalId?: string,
   ) {
     if (proposalId) {
       return this.recoveryService.getRecoveryStatus(proposalId);

@@ -1,12 +1,12 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Job } from "bullmq";
-import { Logger, Inject } from "@nestjs/common";
+import { Logger, Inject, forwardRef } from "@nestjs/common";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { eq } from "drizzle-orm";
 import * as schema from "../../drizzle/schema";
 import { DATABASE_CONNECTION } from "@common/database/database.module";
 import { ResendNotificationProvider } from "./notifications/resend.notification";
-import { RelayService } from "../relay/relay.service";
+import { RecoveryService } from "./recovery.service";
 import { GuardianAlertData } from "./notifications/notification.interface";
 
 @Processor("recovery")
@@ -17,7 +17,8 @@ export class RecoveryProcessor extends WorkerHost {
     @Inject(DATABASE_CONNECTION)
     private readonly db: NodePgDatabase<typeof schema>,
     private readonly notificationProvider: ResendNotificationProvider,
-    private readonly relayService: RelayService,
+    @Inject(forwardRef(() => RecoveryService))
+    private readonly recoveryService: RecoveryService,
   ) {
     super();
   }
@@ -55,29 +56,19 @@ export class RecoveryProcessor extends WorkerHost {
       return;
     }
 
-    if (new Date() < proposal.timelock_expires_at) {
-      this.logger.warn(`Timelock has not expired for proposal ${proposalId}`);
-      throw new Error("Timelock active");
-    }
-
-    // In a real scenario, this builds the final `approve_recovery` XDR, signs it with the sponsor,
-    // and submits it via relayService.
-    const mockSignedXdr = "...";
     try {
-      await this.relayService.submitTransaction({ signedXdr: mockSignedXdr });
-
-      // Update DB status
-      await this.db
-        .update(schema.recoveryProposals)
-        .set({ status: "executed", updated_at: new Date() })
-        .where(eq(schema.recoveryProposals.proposal_id, proposalId));
-
-      this.logger.log(`Successfully executed recovery proposal ${proposalId}`);
+      const res = await this.recoveryService.executeRecovery({
+        walletAddress: proposal.wallet_address,
+        proposalId,
+      });
+      this.logger.log(
+        `Successfully executed recovery proposal ${proposalId} (tx ${res.txHash ?? "off-chain"})`,
+      );
     } catch (error: any) {
       this.logger.error(
         `Failed to execute recovery proposal ${proposalId}: ${error.message}`,
       );
-      throw error; // Will be retried by BullMQ
+      throw error;
     }
   }
 
