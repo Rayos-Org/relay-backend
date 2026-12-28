@@ -49,11 +49,13 @@ export class WebAuthnService {
     private readonly db: NodePgDatabase<typeof schema>,
     private configService: ConfigService,
   ) {
-    this.rpIds = (this.configService.get<string>("WEBAUTHN_RP_ID") || "localhost")
+    this.rpIds = (
+      this.configService.get<string>("WEBAUTHN_RP_ID") || "localhost"
+    )
       .split(",")
       .map((id) => id.trim())
       .filter(Boolean);
-    
+
     // Comma-separated so the same relay can serve local dev + the deployed web app.
     this.expectedOrigins = (
       this.configService.get<string>("WEBAUTHN_ORIGIN") || ""

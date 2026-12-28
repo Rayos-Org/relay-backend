@@ -21,7 +21,8 @@ describe("WebAuthnService", () => {
     mockConfig = {
       get: jest.fn((key: string) => {
         if (key === "WEBAUTHN_RP_ID") return "localhost, rayos-web.vercel.app";
-        if (key === "WEBAUTHN_ORIGIN") return "http://localhost:3000, https://rayos-web.vercel.app";
+        if (key === "WEBAUTHN_ORIGIN")
+          return "http://localhost:3000, https://rayos-web.vercel.app";
         return null;
       }),
     };
@@ -39,7 +40,10 @@ describe("WebAuthnService", () => {
   });
 
   it("parses comma-separated rpIds and expectedOrigins", () => {
-    expect((service as any).rpIds).toEqual(["localhost", "rayos-web.vercel.app"]);
+    expect((service as any).rpIds).toEqual([
+      "localhost",
+      "rayos-web.vercel.app",
+    ]);
     expect((service as any).expectedOrigins).toEqual([
       "http://localhost:3000",
       "https://rayos-web.vercel.app",
