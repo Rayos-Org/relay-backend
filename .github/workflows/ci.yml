@@ -1,13 +1,19 @@
-name: CI
+name: "CI · Relay Backend (Lint, Build, Unit & E2E)"
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+
+concurrency:
+  group: relay-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: Integration (Postgres, Redis, Lint, Build, Unit & E2E)
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -34,7 +40,7 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Install pnpm
       uses: pnpm/action-setup@v4
       with:
@@ -52,7 +58,7 @@ jobs:
     - name: Lint
       run: pnpm run lint
 
-    - name: Typecheck
+    - name: Typecheck & Build
       run: pnpm run build
 
     - name: Unit Tests
@@ -68,3 +74,6 @@ jobs:
         WEBAUTHN_RP_ID: localhost
         WEBAUTHN_ORIGIN: http://localhost:3000
       run: pnpm run test:e2e
+
+    - name: Check outdated dependencies (informational)
+      run: pnpm outdated || true

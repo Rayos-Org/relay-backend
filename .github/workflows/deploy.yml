@@ -1,39 +1,42 @@
-name: Deploy
+name: "CD · Deploy Relay Backend (Render)"
 
 on:
   push:
     tags:
       - 'v*.*.*'
+  workflow_dispatch:
 
 jobs:
   deploy:
+    name: Build & Trigger Render Deploy
     runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
-
-      - name: Install pnpm
-        run: npm install -g pnpm@9.x
+          node-version: 22.x
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build
         run: pnpm run build
 
-      - name: Deploy to Production
+      - name: Trigger Render Deploy Hook
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          REDIS_URL: ${{ secrets.REDIS_URL }}
-          SOROBAN_RPC_URL: ${{ secrets.SOROBAN_RPC_URL }}
-          WEBAUTHN_RP_ID: ${{ secrets.WEBAUTHN_RP_ID }}
-          WEBAUTHN_ORIGIN: ${{ secrets.WEBAUTHN_ORIGIN }}
-          LAUNCHTUBE_API_KEY: ${{ secrets.LAUNCHTUBE_API_KEY }}
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          echo "Deploying to production..."
-          # Deploy steps here (e.g. Vercel, AWS, etc)
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK secret is not configured — skipping webhook trigger."
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK"

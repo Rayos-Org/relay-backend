@@ -1,16 +1,17 @@
-name: Keep Render Service Alive
+name: "Ops · Keep Render Relay Warm"
 
 on:
   schedule:
-    # Run every 10 minutes to prevent Render free tier sleep (sleeps after 15 mins)
+    # Ping every 10 minutes to prevent Render free tier idle sleep
     - cron: '*/10 * * * *'
-  workflow_dispatch: # Allow manual trigger
+  workflow_dispatch:
 
 jobs:
   ping:
+    name: Health Check Ping (/api/health)
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Service
-        # Replace the URL below with your actual Render URL
+      - name: Ping Relay Health Endpoint
         run: |
-          curl -f https://rayos-relay-backend.onrender.com/api/docs -o /dev/null -s || echo "Ping failed but workflow continues"
+          curl -fsS https://rayos-relay-backend.onrender.com/api/health -o /dev/null \
+            || echo "Health ping failed (cold start or transient outage); continuing schedule"
