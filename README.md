@@ -25,7 +25,7 @@
 </a>
 <!-- Node -->
 <a href="https://nodejs.org/">
-  <img src="https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" />
 </a>
 
 <br/>
@@ -139,6 +139,7 @@ It sits between the client application and the Soroban network, abstracting away
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| `GET`  | `/api/health` | Check Postgres, Redis, Soroban RPC, sponsor & contract status |
 | `POST` | `/api/webauthn/register/options` | Generate WebAuthn registration options |
 | `POST` | `/api/webauthn/register/verify` | Verify passkey registration |
 | `POST` | `/api/webauthn/assert/options` | Generate authentication challenge |
@@ -149,12 +150,15 @@ It sits between the client application and the Soroban network, abstracting away
 | `POST` | `/api/relay/faucet` | Testnet only: send `RELAY_FAUCET_XLM` to a wallet |
 | `GET`  | `/api/relay/status/:txHash` | Poll transaction status on Soroban RPC |
 | `GET`  | `/api/wallets/:credentialId` | Look up the wallet address for a passkey credential |
+| `GET`  | `/api/policy/:wallet` | Read on-chain limits, guardians, threshold & timelock |
 | `POST` | `/api/sessions` | Create a session key |
 | `DELETE`| `/api/sessions/:sessionId` | Revoke a session |
 | `GET`  | `/api/sessions` | List active sessions for a wallet |
-| `POST` | `/api/recovery/propose` | Propose a social recovery |
-| `POST` | `/api/recovery/approve` | Guardian approves a recovery proposal |
-| `GET`  | `/api/recovery/:proposalId/status` | Get proposal status |
+| `POST` | `/api/recovery/propose` | Propose a social recovery (verifies on-chain guardians) |
+| `POST` | `/api/recovery/approve` | Guardian approves a recovery proposal (verifies on-chain membership) |
+| `POST` | `/api/recovery/execute` | Submit `execute_recovery` on-chain once threshold & timelock pass |
+| `GET`  | `/api/recovery/status` | Latest recovery proposal status for `?walletAddress=` or `?proposalId=` |
+| `GET`  | `/api/recovery/:proposalId/status` | Get proposal status by ID |
 
 ---
 
@@ -180,9 +184,9 @@ It sits between the client application and the Soroban network, abstracting away
 ## ⚡ Quick Start
 
 ### Prerequisites
-- Node.js v20+
-- pnpm v9 (`npm install -g pnpm@9`)
-- Docker & Docker Compose
+- Node.js v22.13+
+- pnpm v11+ (`corepack enable`)
+- Docker & Docker Compose (or Neon + Upstash)
 
 ### 1. Clone the Repository
 ```bash
@@ -233,7 +237,8 @@ Copy `.env.example` to `.env` and fill in the values.
 | `REDIS_URL` | ✅ | Redis URL. **Upstash needs `rediss://`** (TLS); a `redis://` Upstash URL is auto-upgraded |
 | `SOROBAN_RPC_URL` | ✅ | Soroban RPC endpoint |
 | `STELLAR_NETWORK_PASSPHRASE` | ✅ | Defaults to testnet |
-| `FACTORY_CONTRACT_ID` | ✅ | Wallet factory from `wallet-contracts` (testnet: `CCCAMWJOF7IYTVCU7SR6HFTNH5XRMDMWPYN464NY5BCKUPMUM64RZ5CH`) |
+| `FACTORY_CONTRACT_ID` | ✅ | Wallet factory from `wallet-contracts` (v2.1 testnet: `CCO7K4BCHDU2U2VBTHA3WWICUAWWO76SNJMFSVFT2GDRWOZ2RRIMATH7`) |
+| `POLICY_CONTRACT_ID` | ⚠️ Recommended | Active per-wallet `PolicyContract` (v2.1 testnet: `CBF5XN5B6TZ4ZKWGOAZZMA3SZDE3BAY6Z35VZCMYG75XZ7DZ4XK36JYA`) |
 | `NATIVE_TOKEN_CONTRACT_ID` | ⚠️ Optional | Native XLM SAC; defaults to the testnet address |
 | `RELAY_SECRET_KEY` | ✅ | Sponsor account secret (`S...`). Pays fees, deploys wallets, funds the faucet. Auto-funded from Friendbot on testnet |
 | `RELAY_FAUCET_XLM` | ⚠️ Optional | Faucet amount per request (default `100`) |
