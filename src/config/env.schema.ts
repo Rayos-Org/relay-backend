@@ -5,7 +5,8 @@ function normalizeEnvValue(val: unknown): unknown {
   let cleaned = val.trim();
   if (
     (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
-    (cleaned.startsWith("'") && cleaned.endsWith("'"))
+    (cleaned.startsWith("'") && cleaned.endsWith("'")) ||
+    (cleaned.startsWith("`") && cleaned.endsWith("`"))
   ) {
     cleaned = cleaned.slice(1, -1).trim();
   }
