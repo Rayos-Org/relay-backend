@@ -9,7 +9,7 @@ describe("Zod Schemas", () => {
     const result = WebAuthnRegisterOptionsDtoSchema.safeParse(payload);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.errors[0].path).toEqual(["userHandle"]);
+      expect(result.error.issues[0].path).toEqual(["userHandle"]);
     }
   });
 

@@ -2,6 +2,7 @@
 # `pnpm install --frozen-lockfile` exits 1 on Render and in CI.
 allowBuilds:
   '@nestjs/core': true
+  '@parcel/watcher': false
   esbuild: true
   msgpackr-extract: true
   unrs-resolver: true
@@ -10,3 +11,32 @@ allowBuilds:
 # @stellar/stellar-sdk's CJS build with ERR_REQUIRE_ESM on Node.js 20/22.
 overrides:
   uint8array-extras: '1.4.0'
+  'handlebars@4.x': '^4.7.10'
+  'proxy-addr@1.x': '^2.0.8'
+  'proxy-addr@2.x': '^2.0.8'
+  'cross-spawn@7.x': '^7.1.1'
+  'axios@1.x': '^1.23.0'
+  'body-parser@1.x': '^1.20.9'
+  'brace-expansion@1.x': '^1.1.22'
+  'brace-expansion@2.x': '^2.1.8'
+  'follow-redirects@1.x': '^1.16.3'
+  'glob@10.x': '^10.5.0'
+  'js-yaml@4.x': '^4.3.2'
+  'lodash@4.x': '^4.18.1'
+  'multer@2.x': '^2.5.0'
+  'picomatch@4.x': '^4.0.4'
+  'tmp@0.x': '^0.2.6'
+  'ws@8.x': '^8.23.4'
+  'zod@4.x': '^4.6.7'
+  'ajv@8.x': '^8.18.0'
+  'cron-parser@5.x': '^5.10.1'
+  'esbuild@0.24.x': '^0.24.3'
+  'fast-uri@3.x': '^3.1.9'
+  'file-type@20.x': '^21.3.2'
+  'file-type@21.x': '^21.3.2'
+  'minimatch@10.x': '^11.0.8'
+  'qs@6.x': '^6.16.1'
+  'semver@6.x': '^6.3.2'
+  'semver@7.x': '^7.8.6'
+  'terser@5.x': '^5.51.3'
+  'webpack@5.x': '^5.104.0'

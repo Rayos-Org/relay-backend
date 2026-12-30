@@ -25,7 +25,7 @@ export class ZodValidationPipe implements PipeTransform {
       if (error instanceof ZodError) {
         throw new BadRequestException({
           message: "Validation failed",
-          details: error.errors,
+          details: error.issues,
         });
       }
       throw new BadRequestException("Validation failed");
