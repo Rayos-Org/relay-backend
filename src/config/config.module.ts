@@ -6,7 +6,19 @@ import { envSchema } from "./env.schema";
   imports: [
     NestConfigModule.forRoot({
       isGlobal: true,
-      validate: (config) => envSchema.parse(config),
+      validate: (config) => {
+        const result = envSchema.safeParse(config);
+        if (!result.success) {
+          const summary = result.error.issues
+            .map((i) => `${i.path.join(".") || "env"}: ${i.message}`)
+            .join("; ");
+          console.error(
+            `[ConfigModule] Environment validation failed: ${summary}`,
+          );
+          throw new Error(`Invalid environment configuration: ${summary}`);
+        }
+        return result.data;
+      },
     }),
   ],
 })
